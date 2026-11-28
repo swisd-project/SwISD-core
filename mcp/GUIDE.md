@@ -1,5 +1,5 @@
 <!--
-- Path: 12_swisd-core/mcp/GUIDE.md
+- Path: 12_SwISD-collection/SwISD-core/mcp/GUIDE.md
 - Description: Architecture of swisd-core — stack, concepts, module conventions.
 - Input: The codebase and GOSPEL.md (decisions).
 - Output: Concepts, module layout, build/test recipes.

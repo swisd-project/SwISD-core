@@ -1,9 +1,9 @@
 <!--
-- Path: 12_swisd-core/mcp/GOSPEL.md
+- Path: 12_SwISD-collection/SwISD-core/mcp/GOSPEL.md
 - Description: Locked decisions (D-numbered) and environment law for swisd-core.
 - Input: Owner decisions and the codebase.
 - Output: D-numbered law for swisd-core; the canonical home of the SwISD-wide shared laws.
-- Provides: The law for this domain, and the shared SwISD laws pointed at by 13_swisd-network and 14_swisd-cockpit.
+- Provides: The law for this domain, and the shared SwISD laws pointed at by SwISD-network and SwISD-cockpit.
 -->
 
 # SwISD-Core gospel

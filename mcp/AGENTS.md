@@ -1,5 +1,5 @@
 <!--
-- Path: 12_swisd-core/mcp/AGENTS.md
+- Path: 12_SwISD-collection/SwISD-core/mcp/AGENTS.md
 - Description: Binder and entry point for the swisd-core domain — document map, workflow, conflict and update policy per project-standard.md.
 - Input: The four supporting documents in this folder, project-standard.md (workspace root), the codebase.
 - Output: Orientation for any agent working in this domain.
@@ -10,7 +10,7 @@
 
 ## 1. Purpose and scope
 
-Governs `12_swisd-core`: the SwISD base library (config, crypto, delivery OTA, provision, models, storage, performance, observability). Does not govern `13_swisd-network` or `14_swisd-cockpit` (no cross-domain content without owner instruction), the workspace standard, or other `03_Code` folders.
+Governs `SwISD-core`: the SwISD base library (config, crypto, delivery OTA, provision, models, storage, performance, observability). Does not govern `SwISD-network` or `SwISD-cockpit` (no cross-domain content without owner instruction), the workspace standard, or other `03_Code` folders.
 
 ## 2. Project goal
 
@@ -58,5 +58,5 @@ After a major change, the agent proposes an update to the relevant document; the
 
 ## 9. Pending reminders
 
-- Shared SwISD laws live here (GOSPEL D-001…D-005); `13_swisd-network` and `14_swisd-cockpit` point at them. If a law changes, update here and check the two pointers.
+- Shared SwISD laws live here (GOSPEL D-001…D-005); `SwISD-network` and `SwISD-cockpit` point at them. If a law changes, update here and check the two pointers.
 - Swarm task I/O open items — BACKLOG.

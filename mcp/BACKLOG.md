@@ -1,5 +1,5 @@
 <!--
-- Path: 12_swisd-core/mcp/BACKLOG.md
+- Path: 12_SwISD-collection/SwISD-core/mcp/BACKLOG.md
 - Description: Work ledger for swisd-core — phases, tasks, state.
 - Input: Owner tasks and completed work.
 - Output: Open and done items with state markers.

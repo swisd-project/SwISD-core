@@ -1,5 +1,5 @@
 <!--
-- Path: 12_swisd-core/mcp/FILETREE.md
+- Path: 12_SwISD-collection/SwISD-core/mcp/FILETREE.md
 - Description: Target tree of swisd-core — the single owner of all paths and module boundaries.
 - Input: The actual repository shape.
 - Output: The tree as it should look.
@@ -9,7 +9,7 @@
 # SwISD-Core file tree
 
 ```
-12_swisd-core/
+12_SwISD-collection/SwISD-core/
 ├── src/
 │   ├── index.ts                 # barrel export
 │   ├── errors.ts                # LedgerCorruptError + typed errors
