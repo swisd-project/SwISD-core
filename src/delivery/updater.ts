@@ -31,17 +31,45 @@ export interface PendingRequirements {
   readonly tailscale: boolean;
 }
 
+export interface UpdaterOptions {
+  readonly repo?: string;
+  readonly publicKeyPem?: string;
+  readonly releaseAssetNames?: {
+    readonly tarball?: string;
+    readonly sha256?: string;
+    readonly sig?: string;
+  };
+}
+
 export class Updater {
   private readonly installDir: string;
   private readonly releasesDir: string;
   private readonly currentLink: string;
   private readonly previousLink: string;
+  private readonly repo: string;
+  private readonly publicKeyPem: string;
+  private readonly releaseAssetNames: { tarball?: string; sha256?: string; sig?: string } | undefined;
 
-  constructor(deliveryRoot: string) {
+  constructor(deliveryRoot: string, options: UpdaterOptions = {}) {
     this.installDir = deliveryRoot;
     this.releasesDir = join(deliveryRoot, 'releases');
     this.currentLink = join(deliveryRoot, 'current');
     this.previousLink = join(deliveryRoot, 'previous');
+    this.repo = options.repo ?? REPO;
+    this.publicKeyPem = options.publicKeyPem ?? PUBLIC_KEY_PEM;
+    this.releaseAssetNames = options.releaseAssetNames;
+  }
+
+  private releaseTarballName(version: string): string {
+    return this.releaseAssetNames?.tarball ?? `swisd-${version}.tar.gz`;
+  }
+
+  private releaseShaName(version: string): string {
+    return this.releaseAssetNames?.sha256 ?? `swisd-${version}.tar.gz.sha256`;
+  }
+
+  private releaseSigName(version: string): string {
+    return this.releaseAssetNames?.sig ?? `swisd-${version}.tar.gz.sig`;
   }
 
   public async ensureDirs(): Promise<void> {
@@ -71,7 +99,7 @@ export class Updater {
   }
 
   public async checkForUpdate(): Promise<{ hasUpdate: boolean; latestVersion: string; currentVersion: string | null }> {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
+    const res = await fetch(`https://api.github.com/repos/${this.repo}/releases/latest`);
     if (!res.ok) throw new SwISDError('ERR_DELIVERY_INVALID_ARTIFACT', 'Failed to fetch latest release from GitHub');
     
     const data = (await res.json()) as { tag_name: string };
@@ -111,7 +139,7 @@ export class Updater {
 
     try {
       // 1. Fetch release metadata
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/v${latestVersion}`);
+      const res = await fetch(`https://api.github.com/repos/${this.repo}/releases/tags/v${latestVersion}`);
       const releaseData = (await res.json()) as { assets: { name: string; browser_download_url: string }[] };
       
       const getAssetUrl = (name: string) => {
@@ -120,9 +148,9 @@ export class Updater {
         return asset.browser_download_url;
       };
 
-      const tarballUrl = getAssetUrl(`swisd-${latestVersion}.tar.gz`);
-      const shaUrl = getAssetUrl(`swisd-${latestVersion}.tar.gz.sha256`);
-      const sigUrl = getAssetUrl(`swisd-${latestVersion}.tar.gz.sig`);
+      const tarballUrl = getAssetUrl(this.releaseTarballName(latestVersion));
+      const shaUrl = getAssetUrl(this.releaseShaName(latestVersion));
+      const sigUrl = getAssetUrl(this.releaseSigName(latestVersion));
 
       // 2. Download artifacts
       const tarballPath = join(workDir, `swisd-${latestVersion}.tar.gz`);
@@ -145,7 +173,7 @@ export class Updater {
 
       // 4. Verify Ed25519 Signature
       const sigBuffer = await readFile(sigPath);
-      const publicKey = createPublicKey({ key: PUBLIC_KEY_PEM, format: 'pem', type: 'spki' });
+      const publicKey = createPublicKey({ key: this.publicKeyPem, format: 'pem', type: 'spki' });
       const isValid = verify(null, fileBuffer, publicKey, sigBuffer);
       if (!isValid) {
         throw new SwISDError('ERR_DELIVERY_INVALID_ARTIFACT', 'Ed25519 signature verification failed');
