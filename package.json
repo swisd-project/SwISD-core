@@ -18,6 +18,8 @@
     "./config/*": "./dist/config/*",
     "./crypto": "./dist/crypto/index.js",
     "./crypto/*": "./dist/crypto/*",
+    "./errors": "./dist/errors.js",
+    "./utils": "./dist/utils.js",
     "./delivery": "./dist/delivery/index.js",
     "./delivery/*": "./dist/delivery/*",
     "./models": "./dist/models/index.js",

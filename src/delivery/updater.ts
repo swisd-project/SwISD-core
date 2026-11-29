@@ -9,12 +9,21 @@
 
 import { readFile, writeFile, mkdir, access, symlink, readlink } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createPublicKey, createHash, verify } from 'node:crypto';
 import { DeliveryFilesystemError, SwISDError } from '../errors.js';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
+
+/** Release tags flow into file paths and process args — no shell metacharacters allowed. */
+const TAG_PATTERN = /^[a-zA-Z0-9._-]+$/;
+
+function assertSafeTag(tag: string): void {
+  if (!TAG_PATTERN.test(tag)) {
+    throw new SwISDError('ERR_DELIVERY_INVALID_ARTIFACT', `Release tag contains invalid characters: ${tag}`);
+  }
+}
 
 const REPO = 'hideosnes/swisd';
 const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
@@ -124,6 +133,7 @@ export class Updater {
     await this.ensureDirs();
 
     const { latestVersion } = await this.checkForUpdate();
+    assertSafeTag(latestVersion);
     const releaseDir = join(this.releasesDir, latestVersion);
     
     // Check if already installed
@@ -179,12 +189,12 @@ export class Updater {
         throw new SwISDError('ERR_DELIVERY_INVALID_ARTIFACT', 'Ed25519 signature verification failed');
       }
 
-      // 5. Extract to release directory
+      // 5. Extract to release directory — execFile, no shell interpolation.
       await mkdir(releaseDir, { recursive: true });
-      await execAsync(`tar -xzf "${tarballPath}" -C "${releaseDir}"`);
+      await execFileAsync('tar', ['-xzf', tarballPath, '-C', releaseDir]);
 
-      // 6. Install dependencies
-      await execAsync(`npm ci --omit=dev --prefix "${releaseDir}"`);
+      // 6. Install dependencies — execFile, no shell interpolation.
+      await execFileAsync('npm', ['ci', '--omit=dev', '--prefix', releaseDir]);
 
       // 7. Atomic Symlink Swap
       try {
@@ -202,8 +212,8 @@ export class Updater {
 
       return { success: true, version: latestVersion, message: 'Update successful, restarting...' };
     } catch (err: unknown) {
-      // Cleanup on failure
-      await execAsync(`rm -rf "${workDir}"`).catch(() => {});
+      // Cleanup on failure — execFile, no shell interpolation.
+      await execFileAsync('rm', ['-rf', workDir]).catch(() => {});
       const msg = err instanceof Error ? err.message : 'Unknown update error';
       throw new SwISDError('ERR_DELIVERY_INVALID_ARTIFACT', msg, err);
     }

@@ -5,3 +5,4 @@
 
 export * from './schema.js';
 export * from './eventBus.js';
+export * from './snapshot.js';

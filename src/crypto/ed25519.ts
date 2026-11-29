@@ -34,12 +34,28 @@ export function signEd25519(privateKeyDer: Uint8Array, data: Uint8Array): Uint8A
   return new Uint8Array(sign(null, data, key));
 }
 
-export function verifyEd25519(publicKeyDer: Uint8Array, data: Uint8Array, signature: Uint8Array): boolean {
-  const key = createPublicKey({
-    key: Buffer.from(publicKeyDer),
-    format: 'der',
-    type: 'spki',
-  });
+export function verifyEd25519(
+  publicKey: Uint8Array,
+  data: Uint8Array,
+  signature: Uint8Array,
+): boolean {
+  // Accept a raw 32-byte Ed25519 public key or a full SPKI DER.
+  const key =
+    publicKey.length === 32
+      ? createPublicKey({
+          key: { kty: 'OKP', crv: 'Ed25519', x: Buffer.from(publicKey).toString('base64url') },
+          format: 'jwk',
+        })
+      : createPublicKey({ key: Buffer.from(publicKey), format: 'der', type: 'spki' });
 
   return verify(null, data, key, Buffer.from(signature));
+}
+
+/** Extract the raw 32-byte Ed25519 public key from an SPKI DER export. */
+export function rawPublicKeyFromSpki(publicKeySpki: Uint8Array): Uint8Array {
+  if (publicKeySpki.length < 44) {
+    throw new Error(`Ed25519 SPKI DER must be at least 44 bytes, got ${publicKeySpki.length}`);
+  }
+  // The Ed25519 SPKI DER wraps the 32-byte raw key as its final 32 bytes.
+  return publicKeySpki.slice(-32);
 }
