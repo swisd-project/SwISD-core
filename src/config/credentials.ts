@@ -54,8 +54,9 @@ export class CredentialManager {
 
   async saveHuggingFaceToken(token: string): Promise<void> {
     this.credentials = { ...this.credentials, huggingFaceToken: token };
-    await writeFile(this.filePath, JSON.stringify(this.credentials, null, 2), 'utf-8');
-    // Strict OS permissions: owner read/write only
+    // Born 0o600 on create — no window where the token sits world-readable.
+    await writeFile(this.filePath, JSON.stringify(this.credentials, null, 2), { encoding: 'utf-8', mode: 0o600 });
+    // Re-assert for a pre-existing file whose perms were changed out from under us.
     await chmod(this.filePath, 0o600);
   }
 
